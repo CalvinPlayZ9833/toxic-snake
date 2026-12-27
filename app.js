@@ -186,6 +186,16 @@ for (const input of document.querySelectorAll('[type=file]')) input.onchange = t
   } finally { input.value = ''; await load(); }
 });
 $('widgets').hidden = !window.snakeApp; if (LOCAL) navigator.serviceWorker?.register('sw.js').catch(() => {});
+$('backup').onclick = tried(async () => {
+  const file = new File([JSON.stringify(await (await import('./local.js')).backup())], `Toxic Snake backup ${new Date().toLocaleDateString('sv')}.json`, {type: 'application/json'});
+  if (navigator.canShare?.({files: [file]}) && matchMedia('(pointer: coarse)').matches) return navigator.share({files: [file]}).catch(e => { if (e.name !== 'AbortError') throw e; }); // the way to Files on a phone
+  const a = h('a', {href: URL.createObjectURL(file), download: file.name}); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+});
+$('restore').onchange = tried(async () => {
+  const file = $('restore').files[0]; if (!file) return;
+  const text = await file.text(); $('restore').value = ''; if (!confirm('Replace everything on this device with this backup?')) return;
+  await (await import('./local.js')).restore(text); toast('Backup loaded'); await load();
+});
 const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10); $('sizes').day.value = $('sizes').day.max = today();
 $('sizes').onsubmit = tried(async () => {
   const f = $('sizes'), body = {ts: Math.floor((f.day.value === today() ? Date.now() : new Date(f.day.value + 'T12:00').getTime()) / 1000)}; for (const k in SIZES) if (f[k].value) body[k] = +f[k].value;
