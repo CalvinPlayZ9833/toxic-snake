@@ -1,0 +1,1 @@
+{"name": "Toxic Snake", "short_name": "Toxic Snake", "start_url": "./", "display": "standalone", "background_color": "#17110d", "theme_color": "#17110d", "icons": [{"src": "icon.png", "sizes": "1024x1024", "type": "image/png"}]}
